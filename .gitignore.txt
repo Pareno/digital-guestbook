@@ -1,0 +1,15 @@
+# Ignore the node_module directories
+node_modules/
+
+#Ignore the SQLite database file
+*.db
+
+#Ignore the environment variables (If you add them later) .env
+
+#Ignore log files
+nmp-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+#Optional:Ignore the directory you mighy use for testing
+test/

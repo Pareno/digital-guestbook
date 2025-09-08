@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Guestbook</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; margin: 40px; background-color: #f0f0f0; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h1 { color: #333; text-align: center; }
+        input, textarea { width: 100%; padding: 12px; margin: 8px 0; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; }
+        button { background-color: #4CAF50; color: white; padding: 12px 20px; border: none; border-radius: 4px; cursor: pointer; width: 100%; font-size: 16px; }
+        button:hover { background-color: #45a049; }
+        #messageDiv { margin: 15px 0; text-align: center; font-weight: bold; }
+        .entry { border-bottom: 1px solid #eee; padding: 20px 0; }
+        .entry .message { font-size: 1.1em; }
+        .entry .author { font-weight: bold; color: #555; }
+        .entry .date { color: #888; font-size: 0.9em; }
+
+         body { font-family: 'Segoe UI', sans-serif; margin: 40px; background-color: #f0f0f0; }
+    .container { max-width: 800px; margin: auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    h1 { color: #333; text-align: center; }
+    input, textarea { width: 100%; padding: 12px; margin: 8px 0; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; }
+    button { background-color: #4CAF50; color: white; padding: 12px 20px; border: none; border-radius: 4px; cursor: pointer; width: 100%; font-size: 16px; }
+    button:hover { background-color: #45a049; }
+
+    /* Style for the Export CSV Button */
+    #exportButton {
+        background-color: #2c6aa1;
+        padding: 10px 15px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        color: white;
+        margin: 5px;
+    }
+    #exportButton:hover {
+        background-color: #1e4f7a;
+    }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!--Add the logo image here-->
+        <img src="/images/company-logo.png" alt="Company Logo" class="logo" style="display:block; margin: 0 auto 20px auto; max-width: 200px;">
+        <h1>Sign Our Digital Guestbook</h1>
+        <div class="container">
+    
+    
+    <!-- Add this line for the admin login link -->
+   
+    
+    
+        <div style="text-align:center; margin-bottom:20px;">
+            <button id="exportButton">Export Data to CSV</button>
+            <a href="/admin" style="text-decoration:none; color:#4CAF50; font-weight:bold;">Admin Login</a>
+        </div>
+        <form id="guestbookForm">
+            <input type="text" name="name" placeholder="Your Name" required>
+            <input type="email" name="email" placeholder="Your Email" required>
+            <textarea name="message" placeholder="Leave a nice message..." rows="4" required></textarea>
+            <button type="submit">Sign the Book</button>
+        </form>
+        <div id="messageDiv"></div>
+
+        <h2>What Others Wrote</h2>
+        <div id="entries"></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('guestbookForm');
+            const entriesDiv = document.getElementById('entries');
+            const messageDiv = document.getElementById('messageDiv');
+            document.getElementById('exportButton').addEventListener('click', function() {
+                window.location.href = '/api/export-csv';
+            });
+
+            // Load existing entries
+            function loadEntries() {
+                fetch('/api/entries')
+                    .then(response => response.json())
+                    .then(entries => {
+                        const entriesDiv = document.getElementById('entries');  
+                        entriesDiv.innerHTML = '';
+                        if (entries.length === 0) {
+                            entriesDiv.innerHTML = '<p>No entries yet. Be the first to sign!</p>';
+                            return;
+                        }
+                        entries.forEach(entry => {
+                            const entryEl = document.createElement('div');
+                            entryEl.className = 'entry';
+                            const emailDisplay = entry.email ? ` <br><small>Email: ${entry.email}</small>` : '';
+                            entryEl.innerHTML = `
+                                <p class="message">${entry.message}</p>
+                                <p class="author">- ${entry.name}</p>
+                                <p class="date">On ${new Date(entry.created_at).toLocaleString()}</p>
+                            `;
+                            entriesDiv.appendChild(entryEl);
+                        });
+                    })
+                    .catch(error => {
+                        console.error('Error loading entries:', error);
+                        entriesDiv.innerHTML = '<p>Could not load entries.</p>';
+                    });
+            }
+
+            // Handle form submission
+            form.addEventListener('submit', function(event) {
+                event.preventDefault();
+                messageDiv.textContent = 'Submitting...';
+
+                const formData = new FormData(form);
+
+                fetch('/api/entries', {
+                    method: 'POST',
+                    body: new URLSearchParams(formData)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        messageDiv.style.color = 'red';
+                        messageDiv.textContent = 'Error: ' + data.error;
+                    } else {
+                        messageDiv.style.color = 'green';
+                        messageDiv.textContent = data.message;
+                        form.reset();
+                        loadEntries(); // Reload the list
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    messageDiv.style.color = 'red';
+                    messageDiv.textContent = 'A network error occurred.';
+                });
+            });
+
+            // Load entries on page load
+            loadEntries();
+
+             // ... (your existing code for the form and loadEntries) ...
+
+    // Handle Export Button Click
+   
+
+
+}); // This is the closing parenthesis for DOMContentLoaded. Make sure your new code is inside it!
+
+    </script>
+</body>
+</html>
